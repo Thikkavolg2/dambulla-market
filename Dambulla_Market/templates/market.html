@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>දඹුල්ල ආර්ථික මධ්‍යස්ථානය - Live</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #2e7d32; --bg: #f4f7f6; }
+        body { font-family: 'Poppins', 'Noto Sans Sinhala', sans-serif; background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); min-height: 100vh; margin: 0; padding: 40px 20px; text-align: center; }
+        .container { max-width: 900px; margin: auto; animation: fadeInUp 0.8s ease-out; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        h1 { color: var(--primary); font-weight: 700; }
+        .live-badge { background: #ff3b3b; color: white; padding: 5px 15px; border-radius: 20px; font-size: 14px; animation: pulse 2s infinite; display: inline-block; margin-bottom: 20px;}
+        @keyframes pulse { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 59, 59, 0.7); } 70% { transform: scale(1.05); box-shadow: 0 0 0 10px rgba(255, 59, 59, 0); } 100% { transform: scale(1); } }
+        .table-wrapper { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: var(--primary); color: white; padding: 18px; }
+        td { padding: 15px; border-bottom: 1px solid #eee; transition: 0.3s; }
+        tr:hover td { background-color: #f1f8e9; }
+        .flash-update { animation: glowGreen 2s ease-out; }
+        @keyframes glowGreen { 0% { background-color: #a5d6a7; transform: scale(1.02); } 100% { background-color: transparent; transform: scale(1); } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>දඹුල්ල ආර්ථික මධ්‍යස්ථානය</h1>
+        <div class="live-badge">🔴 Live Updates</div>
+        <div class="table-wrapper">
+            <table>
+                <thead><tr><th>එළවළු</th><th>තොග මිල (Rs.)</th><th>සිල්ලර මිල (Rs.)</th></tr></thead>
+                <tbody id="price-table">
+                    {% for p in prices %}
+                    <tr id="row-{{ p.id }}">
+                        <td><strong>{{ p.item }}</strong></td>
+                        <td id="ws-{{ p.id }}">{{ p.wholesale }}</td>
+                        <td id="rt-{{ p.id }}">{{ p.retail }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        var socket = io();
+        socket.on('price_changed', function(data) {
+            var row = document.getElementById('row-' + data.id);
+            document.getElementById('ws-' + data.id).innerText = data.wholesale;
+            document.getElementById('rt-' + data.id).innerText = data.retail;
+            row.classList.remove('flash-update'); void row.offsetWidth; row.classList.add('flash-update');
+        });
+    </script>
+</body>
+</html>
